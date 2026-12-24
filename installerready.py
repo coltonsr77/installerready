@@ -163,12 +163,12 @@ class InstallerReady(tk.Tk):
                 self.select_folder_button.configure(state=state)
             if hasattr(self, "refresh_button"):
                 self.refresh_button.configure(state=state)
-            # repo entry
+            # Repo Entry
             try:
                 self.repo_entry.configure(state=state)
             except Exception:
                 pass
-            # per-project buttons
+            # Per-Project Buttons
             for b in getattr(self, "project_buttons", []):
                 try:
                     b.configure(state=state)
@@ -184,7 +184,7 @@ class InstallerReady(tk.Tk):
             self.folder_label.configure(text=f"Install Path: {self.install_path}")
 
     def update_progress(self, value, text):
-        # value expected in range 0.0 - 1.0
+        # Value expected in range 0.0 - 1.0
         try:
             frac = float(value)
         except Exception:
@@ -280,7 +280,7 @@ class InstallerReady(tk.Tk):
                     data = resp.json()
                     return (data.get("zipball_url") or f"https://github.com/{owner}/{repo}/archive/refs/tags/{tag}.zip", tag)
                 except Exception:
-                    # fallback to github tag archive.
+                    # Fallback to GitHub tag archive.
                     return (f"https://github.com/{owner}/{repo}/archive/refs/tags/{tag}.zip", tag)
             else:
                 # Not a release URL — return None so caller falls back to branch archives.
@@ -335,11 +335,11 @@ class InstallerReady(tk.Tk):
                         self.update_progress(min(0.8, downloaded / total * 0.8), f"Downloading {repo_name}...")
 
             buffer.seek(0)
-            # Safely extract zip contents to avoid path traversal and avoid overwriting
+            # Safely extract zip contents to avoid path traversal and avoid overwriting.
             with zipfile.ZipFile(buffer) as zip_ref:
                 members = [m for m in zip_ref.namelist() if m and not m.endswith('/')]
 
-                # Determine a unique base directory for extraction to prevent overwriting
+                # Determine a unique base directory for extraction to prevent overwriting.
                 top_level = None
                 if members:
                     first = members[0]
@@ -373,18 +373,18 @@ class InstallerReady(tk.Tk):
                     with zip_ref.open(member) as source, open(target_path, "wb") as target:
                         shutil.copyfileobj(source, target)
 
-                    # update extraction progress between 80% and 98%
+                    # Update extraction progress between 80% and 98%.
                     extract_frac = 0.8 + 0.18 * (idx / total_members)
                     self.update_progress(extract_frac, f"Extracting {repo_name}...")
 
-            # finalize progress
+            # Finalize Progress
             self.update_progress(0.99, "Finalizing...")
 
             self.update_progress(1.0, "Done!")
             self.after(0, lambda: messagebox.showinfo("Downloaded", f"{repo_name} has downloaded successfully!"))
         except Exception as e:
             log_path = self.log_error("download_and_extract", e)
-            # Ensure UI interactions happen on the main thread
+            # Ensure UI interactions happen on the main thread.
             self.after(0, lambda: messagebox.showerror("Error", f"Failed to download project. Details saved to {log_path}"))
             self.after(0, lambda: self.prompt_open_log(log_path))
             self.update_progress(0, "Error")
